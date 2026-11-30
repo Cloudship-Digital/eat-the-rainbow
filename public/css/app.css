@@ -190,14 +190,17 @@ button.rainbow:active { transform: scale(.98); }
 
 /* ---------- kid mode ---------- */
 .kid-plate { height: 56px; margin-left: auto; margin-right: auto; transform: translateX(-28px); }
-.color-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-bottom: 110px; }
+/* The color picker always fits one screen, no scrolling: the screen is exactly the viewport tall,
+   the 2 x 3 grid takes the space between the header and the tray, and each blob sizes to its tile. */
+#kid.screen.active { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding-bottom: calc(124px + var(--safe-b)); gap: 12px; }
+.color-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .color-btn {
-  aspect-ratio: 1; border-radius: 32px; display: grid; place-items: center;
+  min-height: 0; container-type: size; border-radius: 32px; display: grid; place-items: center;
   background: color-mix(in srgb, var(--c) 22%, var(--card)); box-shadow: var(--shadow);
   animation: pop-in .4s calc(var(--i) * .06s) ease both; transition: transform .15s;
 }
 .color-btn:active { transform: scale(.93); }
-.color-btn .blob { --s: 62%; width: var(--s); height: var(--s); animation: bob 3s calc(var(--i) * -.5s) ease-in-out infinite; }
+.color-btn .blob { width: 68cqmin; height: 68cqmin; animation: bob 3s calc(var(--i) * -.5s) ease-in-out infinite; }
 .color-btn .blob .smile { border-width: 4px; }
 .kid-color-badge { margin-left: auto; margin-right: auto; transform: translateX(-28px); }
 .kid-color-badge .blob { width: 48px; height: 48px; }
