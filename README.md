@@ -9,6 +9,8 @@ and reset Sunday at 11:59 pm (Boise time). Past weeks are kept.
 - **What we ate:** type a food, autocomplete finds it, add several (with ×2, ×3 for big helpings), then *Add to rainbow*.
   A food that isn't in the list asks for its color once and is remembered.
 - **Plate button (kid mode):** pick a color blob, tap food bubbles (pictures only), switch colors, then the big ✓.
+  The color screen always fits one screen with no scrolling (`#kid` is `100dvh`; the 2 x 3 grid fills the space
+  above the tray), checked from 360x560 up to iPad.
 - **This week:** the week's rainbow, a **day-by-day** rainbow for each day Mon–Sun, a Mon–Sun grid of the six colors (like the paper chart), the week's foods by color with counts,
   ✕ to remove a mistake (tap twice), and ‹ › or swipe for past weeks.
 - **Celebrations:** fireworks in the colors just eaten; a flashing **New Plant!** sticker for a plant never eaten before;
