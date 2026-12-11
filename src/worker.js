@@ -5,6 +5,10 @@
 const TZ = "America/Boise";
 const COLORS = ["red", "orange", "yellow", "green", "purple", "brown"];
 const GOAL = 30;
+// Fermented food servings: up to 3 a week, shown as three bubbles under the kid color grid.
+// The ids match FERMENTED in public/js/foods.js.
+const FERMENTED = ["kombucha", "sauerkraut", "kefir", "miso", "kimchi", "pickles"];
+const FERMENTED_GOAL = 3;
 const SURPRISE_UNICORN = "surprise-unicorn-2026-11-24";
 
 export default {
@@ -27,7 +31,7 @@ export default {
 
 class BadRequest extends Error {}
 
-// The tables from migrations/0001_init.sql, created if missing, so a fresh database works
+// The tables from migrations/, created if missing, so a fresh database works
 // without running migrations by hand. Runs once per Worker instance.
 let schemaReady = null;
 function ensureSchema(env) {
@@ -38,6 +42,10 @@ function ensureSchema(env) {
     env.DB.prepare("CREATE INDEX IF NOT EXISTS entries_food ON entries (food)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS custom_foods (id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL)"),
     env.DB.prepare("CREATE TABLE IF NOT EXISTS celebrations (week TEXT NOT NULL, kind TEXT NOT NULL, PRIMARY KEY (week, kind))"),
+    // migrations/0002_fermented.sql
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS fermented (id INTEGER PRIMARY KEY AUTOINCREMENT, food TEXT NOT NULL, day TEXT NOT NULL,
+      week TEXT NOT NULL, created_at TEXT NOT NULL)`),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS fermented_week ON fermented (week)"),
   ]).catch((e) => { schemaReady = null; throw e; });
   return schemaReady;
 }
@@ -100,6 +108,26 @@ async function api(request, env, url) {
     return json({ ...after, celebrate });
   }
 
+  // Fermented foods: one row per serving, up to three a week. The week resets by itself on Monday.
+  if (path === "/api/fermented" && method === "POST") {
+    const body = await readJson(request);
+    const food = String(body.food || "");
+    if (!FERMENTED.includes(food)) throw new BadRequest("Pick a fermented food");
+    const day = today();
+    const week = weekStart(day);
+    const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM fermented WHERE week = ?").bind(week).first();
+    if (n >= FERMENTED_GOAL) throw new BadRequest("All three fermented bubbles are full this week");
+    await env.DB.prepare("INSERT INTO fermented (food, day, week, created_at) VALUES (?,?,?,?)")
+      .bind(food, day, week, new Date().toISOString()).run();
+    return json(await weekSummary(env, week));
+  }
+
+  const delF = path.match(/^\/api\/fermented\/(\d+)$/);
+  if (delF && method === "DELETE") {
+    await env.DB.prepare("DELETE FROM fermented WHERE id = ?").bind(Number(delF[1])).run();
+    return json(await weekSummary(env, weekStart(today())));
+  }
+
   const del = path.match(/^\/api\/entries\/(\d+)$/);
   if (del && method === "DELETE") {
     await env.DB.prepare("DELETE FROM entries WHERE id = ?").bind(Number(del[1])).run();
@@ -139,10 +167,11 @@ async function markCelebrated(env, week, kind) {
 
 async function weekSummary(env, start) {
   const end = addDays(start, 6);
-  const [entries, celebrated, first] = await env.DB.batch([
+  const [entries, celebrated, first, fermented] = await env.DB.batch([
     env.DB.prepare("SELECT id, food, name, color, servings, day, created_at FROM entries WHERE week = ? ORDER BY id").bind(start),
     env.DB.prepare("SELECT kind FROM celebrations WHERE week = ?").bind(start),
     env.DB.prepare("SELECT MIN(week) AS first FROM entries"),
+    env.DB.prepare("SELECT id, food, day FROM fermented WHERE week = ? ORDER BY id").bind(start),
   ]);
   const rows = entries.results;
   const servings = Object.fromEntries(COLORS.map((c) => [c, 0]));
@@ -164,6 +193,8 @@ async function weekSummary(env, start) {
     colorPlants: Object.fromEntries(COLORS.map((c) => [c, plantsByColor[c].size])),
     entries: rows,
     celebrated: celebrated.results.map((r) => r.kind),
+    fermented: fermented.results,
+    fermentedGoal: FERMENTED_GOAL,
   };
 }
 
