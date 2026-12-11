@@ -33,3 +33,7 @@ kombucha, sauerkraut, kefir, miso and the like), with all six colors and the thr
   refused, an unknown food is refused, delete empties one.
 - Not checked in a real browser: no browser could be run in this workspace, so the phone-size fit is worked out from
   the CSS, not seen on screen. Check `/#kid` on a phone in all three designs before merging.
+
+**Merge (2026-12-11 UTC):** Joshua asked to push this to main. The Cloudflare preview build for the branch had failed
+(log only in the Cloudflare dashboard, not read); production builds from `main` use `wrangler deploy`, which had been
+passing. Merged PR #1 into `main`, which deploys to rainbow.cloudshipdigital.app.
