@@ -1,4 +1,4 @@
-import { COLORS, FOODS, byId, search, slug, addCustomFoods } from "./foods.js";
+import { COLORS, FOODS, FERMENTED, byId, search, slug, addCustomFoods } from "./foods.js";
 import { fireworks, sparkleTrail } from "./fx.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -235,6 +235,67 @@ function renderBubbles(color) {
   ).join("");
 }
 
+// ---------- fermented bubbles (kid color screen) ----------
+// Three bubbles under the six colors, one per fermented serving this week. Tap an empty bubble to pick a food;
+// tap a full one twice to empty it (the first tap wiggles it and shows a ✕). The week resets on Monday.
+const FZ = "#3FB8AF";
+let fermentArmed = null;
+function renderFerment() {
+  const w = state.week;
+  if (!w) return;
+  const rows = w.fermented || [];
+  const goal = w.fermentedGoal || 3;
+  $("#ferment").innerHTML = Array.from({ length: goal }, (_, i) => {
+    const r = rows[i];
+    if (!r) return `<button class="fbubble empty" data-slot="${i}" aria-label="Add a fermented food"><span class="ficon emoji">🫙</span></button>`;
+    const f = FERMENTED.find((x) => x.id === r.food) || { name: r.food, emoji: "🫙" };
+    const armed = fermentArmed === r.id ? "armed" : "";
+    return `<button class="fbubble full ${armed}" data-row="${r.id}" aria-label="${esc(f.name)}, tap twice to remove">${foodIcon(f)}<span class="x">✕</span></button>`;
+  }).join("");
+  $("#ferment").classList.toggle("done", rows.length >= goal);
+}
+
+function pickFermented() {
+  return new Promise((resolve) => {
+    $("#ferment-choices").innerHTML = FERMENTED.map((f) =>
+      `<button class="bubble" data-id="${f.id}" aria-label="${esc(f.name)}" style="--c:${FZ}; --d:0s; --s:1">${foodIcon(f, "bimg")}</button>`).join("");
+    const sheet = $("#ferment-sheet");
+    sheet.hidden = false;
+    const done = (v) => { sheet.hidden = true; sheet.onclick = null; resolve(v); };
+    sheet.onclick = (e) => {
+      const b = e.target.closest("[data-id]");
+      if (b) done(b.dataset.id);
+      else if (e.target === sheet || e.target.closest("#ferment-close")) done(null);
+    };
+  });
+}
+
+async function fermentTap(btn) {
+  if (btn.classList.contains("empty")) {
+    fermentArmed = null;
+    const food = await pickFermented();
+    if (!food) return renderFerment();
+    try {
+      const res = await api("/api/fermented", { method: "POST", body: JSON.stringify({ food }) });
+      state.week = res;
+      renderFerment();
+      const full = res.fermented.length >= res.fermentedGoal;
+      const b = $$("#ferment .fbubble.full").pop();
+      if (b) { b.classList.add("pop"); }
+      fireworks(full ? [FZ, ...COLORS.map((c) => c.hex)] : [FZ], { bursts: full ? 7 : 3, big: full });
+    } catch (e) { toast(e.message); }
+    return;
+  }
+  const id = Number(btn.dataset.row);
+  if (fermentArmed !== id) { fermentArmed = id; renderFerment(); return; }
+  fermentArmed = null;
+  try {
+    const res = await api(`/api/fermented/${id}`, { method: "DELETE" });
+    state.week = res;
+  } catch (e) { toast(e.message); }
+  renderFerment();
+}
+
 function renderTray() {
   const kid = location.hash.startsWith("#kid");
   $("#tray").hidden = !kid;
@@ -423,6 +484,7 @@ function route() {
   document.body.dataset.screen = id;
   if (id === "home") renderHome(true);
   if (id === "words") { renderPicked(); setTimeout(() => $("#food-input").focus(), 250); }
+  if (id === "kid") { fermentArmed = null; renderFerment(); }
   if (id === "kid-foods") renderBubbles(arg);
   if (id === "week") showWeek(state.viewWeek?.start || state.week?.start);
   renderTray();
@@ -481,6 +543,14 @@ function bind() {
   $("#bubbles").addEventListener("click", (e) => {
     const b = e.target.closest(".bubble");
     if (b) toggleKid(b.dataset.id, b);
+  });
+  $("#ferment").addEventListener("click", (e) => {
+    const b = e.target.closest(".fbubble");
+    if (b) fermentTap(b);
+  });
+  // Tapping anywhere else takes the ✕ off a full bubble.
+  $("#kid").addEventListener("click", (e) => {
+    if (fermentArmed !== null && !e.target.closest(".fbubble")) { fermentArmed = null; renderFerment(); }
   });
   $("#tray-items").addEventListener("click", (e) => {
     const b = e.target.closest(".tray-food");

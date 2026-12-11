@@ -202,6 +202,31 @@ button.rainbow:active { transform: scale(.98); }
 .color-btn:active { transform: scale(.93); }
 .color-btn .blob { width: 68cqmin; height: 68cqmin; animation: bob 3s calc(var(--i) * -.5s) ease-in-out infinite; }
 .color-btn .blob .smile { border-width: 4px; }
+/* Fermented food bubbles: three per week, under the color grid and above the tray. Sized to the screen height so the
+   six colors and the bubbles always fit together on one phone screen. */
+.ferment { --fz: #3FB8AF; --fb: clamp(46px, 9.5dvh, 76px); flex: none; display: flex; justify-content: center; gap: clamp(14px, 6vw, 30px); }
+.fbubble {
+  position: relative; width: var(--fb); height: var(--fb); border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--fz) 10%, var(--card)); border: 3px dashed color-mix(in srgb, var(--fz) 70%, transparent);
+  box-shadow: var(--shadow); transition: transform .15s;
+}
+.fbubble:active { transform: scale(.92); }
+.fbubble .ficon { width: 70%; height: 70%; display: grid; place-items: center; object-fit: contain; pointer-events: none; }
+.fbubble .ficon.emoji { font-size: calc(var(--fb) * .5); line-height: 1; }
+.fbubble.empty .ficon { opacity: .35; filter: grayscale(1); }
+.fbubble.full { border: 4px solid var(--fz); background: color-mix(in srgb, var(--fz) 28%, var(--card)); animation: pop-in .3s ease both; }
+.fbubble.pop { animation: pop .4s ease; }
+.ferment.done .fbubble { animation: nudge 1.8s ease-in-out infinite; }
+.fbubble .x {
+  position: absolute; top: -6px; right: -6px; width: 28px; height: 28px; border-radius: 50%; background: #E8505B; color: #fff;
+  display: grid; place-items: center; font-size: 14px; font-weight: 900; transform: scale(0); transition: transform .2s cubic-bezier(.3, 1.6, .5, 1);
+}
+.fbubble.armed, .ferment.done .fbubble.armed { animation: wiggle 1s ease-in-out infinite; }
+.fbubble.armed .x { transform: scale(1); }
+.ferment-card { position: relative; padding-top: 52px; }
+.ferment-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ferment-choices .bubble { animation: pop-in .25s ease both; transform: none; }
+.ferment-close { position: absolute; top: 10px; right: 10px; }
 .kid-color-badge { margin-left: auto; margin-right: auto; transform: translateX(-28px); }
 .kid-color-badge .blob { width: 48px; height: 48px; }
 #kid-foods::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--c) 14%, transparent); }

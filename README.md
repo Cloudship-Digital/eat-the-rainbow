@@ -11,6 +11,12 @@ and reset Sunday at 11:59 pm (Boise time). Past weeks are kept.
 - **Plate button (kid mode):** pick a color blob, tap food bubbles (pictures only), switch colors, then the big ✓.
   The color screen always fits one screen with no scrolling (`#kid` is `100dvh`; the 2 x 3 grid fills the space
   above the tray), checked from 360x560 up to iPad.
+- **Fermented bubbles (kid mode):** under the six colors sit three bubbles, one per serving of a fermented food this
+  week (kombucha, sauerkraut, kefir, miso, kimchi, pickles). Tap an empty bubble, pick the food's picture, and it fills.
+  Tap a full one twice to empty it (the first tap shows a ✕). They empty on their own when the new week starts Monday.
+  The bubbles size to the screen height (`--fb` in `app.css`) so the six colors and the bubbles always fit together.
+  They use emoji for now; stickers can go in `public/img/ferment/<id>.webp` (prompt in `design/prompts/fermented.txt`)
+  with `img` set in `FERMENTED` in `public/js/foods.js`. They're kept apart from the plant count and the rainbow.
 - **This week:** the week's rainbow, a **day-by-day** rainbow for each day Mon–Sun, a Mon–Sun grid of the six colors (like the paper chart), the week's foods by color with counts,
   ✕ to remove a mistake (tap twice), and ‹ › or swipe for past weeks.
 - **Celebrations:** fireworks in the colors just eaten; a flashing **New Plant!** sticker for a plant never eaten before;
@@ -49,6 +55,8 @@ Same app, three looks. **Bubble is the one live.** The others can be seen by add
 | `POST /api/entries` | `{items:[{food,name,color,servings}]}`, returns the week plus which celebrations to play |
 | `DELETE /api/entries/:id` | Remove one entry |
 | `GET/POST /api/foods` | Foods the family typed that aren't in the list |
+| `POST /api/fermented` | `{food}` (one of the six fermented ids) fills a bubble, up to 3 a week; returns the week |
+| `DELETE /api/fermented/:id` | Empty one bubble; returns this week |
 
 ## Try it locally
 

@@ -293,3 +293,15 @@ export function search(text, limit = 8) {
   }
   return scored.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)).slice(0, limit).map((s) => s[1]);
 }
+
+// Fermented foods for the three weekly bubbles under the kid color grid (one bubble per serving, up to 3 a week).
+// Ids match FERMENTED in src/worker.js. They use an emoji until a sticker is added as img/ferment/<id>.webp
+// (prompt in design/prompts/fermented.txt); set img below when one exists.
+export const FERMENTED = [
+  { id: "kombucha", name: "Kombucha", emoji: "🍵", img: null },
+  { id: "sauerkraut", name: "Sauerkraut", emoji: "🥬", img: null },
+  { id: "kefir", name: "Kefir", emoji: "🥛", img: null },
+  { id: "miso", name: "Miso", emoji: "🍲", img: null },
+  { id: "kimchi", name: "Kimchi", emoji: "🌶️", img: null },
+  { id: "pickles", name: "Pickles", emoji: "🥒", img: null },
+];
