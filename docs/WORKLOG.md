@@ -37,3 +37,13 @@ kombucha, sauerkraut, kefir, miso and the like), with all six colors and the thr
 **Merge (2026-12-11 UTC):** Joshua asked to push this to main. The Cloudflare preview build for the branch had failed
 (log only in the Cloudflare dashboard, not read); production builds from `main` use `wrangler deploy`, which had been
 passing. Merged PR #1 into `main`, which deploys to rainbow.cloudshipdigital.app.
+
+## 2026-12-11 UTC: Deploy failed, handoff written
+
+- The production Workers Build on `main` after merging PR #1 failed (build `1ad58dc6-...`), as the PR's preview build
+  had (`ec96170f-...`). The live app still runs the Dec 1 version. The logs are only in the Cloudflare dashboard and
+  weren't read; no fixes were pushed.
+- Joshua asked for a handoff in the repo so Claude Code on his computer can finish. Added `docs/HANDOFF.md`: what's
+  merged, what to check for the failed deploys (build log, the D1 `database_id` setting, wrangler version changes
+  since Dec 1), the phone-size check still to do, and the OpenAI sticker step with its prompt.
+- This commit goes straight to `main`, so it starts another production build, which will likely fail the same way.
